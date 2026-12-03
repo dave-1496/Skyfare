@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<!-- SKYFARE: flight booking PWA built from the Nairobi Kicks PWA template (manifest.json, sw.js, icons, STORE_KEY, history Back, SW registration).
+     DEMO: flights, prices, payments and sign-in are simulated in the browser; nothing is sent anywhere. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skyfare</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0B1220">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B1220;--panel:#121C30;--p2:#1A2740;--ink:#EEF3FA;--muted:#93A1BA;--accent:#3CC8FF;--ai:#04121f;--line:#223250;--good:#3DDC97;--bad:#FF6B5C;--r:18px}
+[data-theme=midnight]{--bg:#0E0F13;--panel:#171922;--p2:#1E212C;--ink:#F2F3F5;--muted:#9AA0AE;--accent:#C6FF3D;--ai:#0E0F13;--line:#262936}
+[data-theme=sunrise]{--bg:#FFF6EC;--panel:#FFFFFF;--p2:#FFEBD6;--ink:#2B1B12;--muted:#7C6655;--accent:#F0561D;--ai:#fff;--line:#F1D8BE;--good:#12865A}
+[data-theme=savanna]{--bg:#14110A;--panel:#231D10;--p2:#2D2515;--ink:#F6EEDC;--muted:#B0A284;--accent:#F2B632;--ai:#1a1405;--line:#3A2F18}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(800px 380px at 50% -140px,color-mix(in srgb,var(--accent) 24%,transparent),transparent) no-repeat,var(--bg);color:var(--ink);font:15px/1.45 Inter,"Segoe UI",Arial,sans-serif;padding-bottom:112px;min-height:100vh}
+button,input,select,textarea{font:inherit;color:var(--ink)}.hidden{display:none!important}
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;gap:8px;align-items:center}
+.logo{font:700 22px "Space Grotesk",sans-serif;flex:1;letter-spacing:.01em}.logo span{color:var(--accent)}
+main{max-width:860px;margin:0 auto;padding:14px 16px}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;margin:0 0 8px}h1{font-size:clamp(30px,7vw,48px);line-height:1.04}h1 em{font-style:normal;color:var(--accent)}h2{font-size:19px;margin-top:20px}
+.hero{padding:14px 2px 10px}.muted{color:var(--muted);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;animation:up .35s both}@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.sc{box-shadow:0 14px 40px -18px var(--accent);padding:16px}
+input,select,textarea{background:var(--p2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%;min-width:0;outline:none}input:focus,select:focus{border-color:var(--accent)}
+label{font-size:11px;color:var(--muted);display:block;margin:0 0 4px;text-transform:uppercase;letter-spacing:.06em}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:110px}
+.btn{background:var(--accent);color:var(--ai);border:0;border-radius:999px;padding:12px 22px;font-weight:700;cursor:pointer;transition:transform .12s}.btn:active{transform:scale(.97)}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer;font-size:13px}.ghost.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.seg{display:flex;background:var(--p2);border-radius:999px;padding:4px;margin-bottom:14px}.seg button{flex:1;border:0;background:none;border-radius:999px;padding:9px 4px;font-weight:600;color:var(--muted);cursor:pointer}.seg .on{background:var(--accent);color:var(--ai)}
+.rt{display:grid;grid-template-columns:1fr 40px 1fr;gap:6px;align-items:end;margin-bottom:8px}.sw{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--p2);cursor:pointer;color:var(--accent);font-size:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tag{font-size:11px;border-radius:8px;padding:3px 8px;background:var(--p2);color:var(--ink);font-weight:600}.tag.g{color:var(--good)}.tag.a{background:var(--accent);color:var(--ai)}
+.fl{padding:0;overflow:hidden}.fl>div{padding:12px 14px}.fh{display:flex;gap:10px;align-items:center}.al{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;font:700 13px "Space Grotesk";flex:none}
+.times{display:flex;align-items:center;gap:10px;margin:2px 0}.times b{font:700 24px "Space Grotesk"}.times>div:not(.line){min-width:58px}.times>div:last-child{text-align:right}
+.line{position:relative;flex:1;text-align:center;font-size:11px;color:var(--muted);border-top:2px solid var(--line);padding-top:8px}.line i{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--panel);font-style:normal;color:var(--accent);padding:0 6px;font-size:16px}
+.tear{border-top:2px dashed var(--line)!important;position:relative;padding:0!important;height:0}.tear:before,.tear:after{content:"";position:absolute;top:-10px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}.tear:before{left:-10px}.tear:after{right:-10px}
+.price{font:700 24px "Space Grotesk";color:var(--accent)}.price small{font:400 12px Inter;color:var(--muted)}.fl.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.pr{display:flex;align-items:center;justify-content:space-between}
+.dates{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.dates button{flex:0 0 auto;min-width:76px;text-align:center}
+.dest{background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 22%,var(--panel)),var(--panel));cursor:pointer}.dest .cd{font:700 30px "Space Grotesk";opacity:.9}
+nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:12px;right:12px;max-width:620px;margin:0 auto;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:24px;box-shadow:0 12px 30px rgba(0,0,0,.28);display:flex;padding:5px;z-index:20}
+nav button{flex:1;background:none;border:0;padding:7px 0;color:var(--muted);font-size:10.5px;cursor:pointer;border-radius:18px}nav button i{display:block;font-style:normal;font-size:18px}nav button.on{color:var(--ai);background:var(--accent)}
+.bar{position:fixed;left:12px;right:12px;max-width:620px;margin:0 auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--panel);border:1px solid var(--accent);border-radius:20px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;z-index:15;box-shadow:0 10px 30px -8px var(--accent)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;overflow:auto;padding:12px}.sheet>div{max-width:620px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:18px}
+.seats{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:320px}.seats button{padding:8px 0;border-radius:8px;border:1px solid var(--line);background:var(--p2);font-size:11px;cursor:pointer}.seats .x{opacity:.3}.seats .s{background:var(--accent);color:var(--ai);font-weight:700}
+.msg{padding:9px 13px;border-radius:18px;margin:7px 0;max-width:88%;white-space:pre-wrap}.me{background:var(--accent);color:var(--ai);margin-left:auto;border-bottom-right-radius:5px}.bot{background:var(--p2);border-bottom-left-radius:5px}
+.toast{position:fixed;top:72px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--ai);padding:9px 16px;border-radius:999px;z-index:60;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.tk{border:2px dashed var(--line);border-radius:14px;padding:12px;margin:8px 0}.bc{height:40px;margin-top:8px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 6px,transparent 6px 10px)}
+.pill{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 11px;font-size:12px;cursor:pointer}.pill:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:6px}.pill.good:before{background:var(--good)}.pill.bad:before{background:var(--bad)}
+details{margin:6px 0}summary{cursor:pointer;font-weight:600}
+.nb{display:none}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:12px}.fgrid .card{margin:0}
+.rt>div{position:relative}.dd{position:absolute;left:0;top:100%;margin-top:4px;min-width:240px;max-height:280px;overflow:auto;background:var(--panel);border:1px solid var(--accent);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.4);z-index:30}.rt>div:last-child .dd{left:auto;right:0}
+.dd>div{padding:10px 14px;cursor:pointer}.dd>div:not(.g):hover{background:var(--p2)}.dd .g{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:8px 14px 4px;position:sticky;top:0;background:var(--panel)}
+@media(max-width:600px){input,select{font-size:16px}.btn{min-height:44px}.dd{position:fixed;left:12px!important;right:12px!important;top:auto;bottom:calc(90px + env(safe-area-inset-bottom,0px));max-height:45vh;margin:0}}
+@media(min-width:820px){
+body{padding-left:230px;padding-bottom:30px}
+nav{top:0;bottom:0;left:0;right:auto;width:230px;max-width:none;margin:0;flex-direction:column;justify-content:flex-start;border-radius:0;border-width:0 1px 0 0;padding:18px 12px;gap:4px;box-shadow:none;z-index:25;background:var(--panel)}
+.nb{display:block;font:700 26px "Space Grotesk";padding:4px 12px 20px}.nb span{color:var(--accent)}
+nav button{flex:none;display:flex;align-items:center;gap:12px;text-align:left;font-size:15px;font-weight:600;padding:13px 14px;border-radius:14px}nav button i{display:inline;font-size:20px}nav button:not(.on):hover{background:var(--p2)}
+header .logo{visibility:hidden}main{max-width:1040px;padding:22px 32px}
+.bar{left:246px;right:16px;bottom:16px;max-width:none;margin:0}
+}
+@media(max-width:480px){.times b{font-size:21px}header select{width:70px!important}}
+</style>
+</head>
+<body>
+<header><div class="logo">✈ Sky<span>fare</span></div><button class="pill" id="st" onclick="srv()">AI offline</button><select id="cur" style="width:78px" onchange="S.cur=this.value;save();go(tab)"></select><button class="ghost" onclick="nextTheme()" title="Change theme">🎨</button></header>
+<main id="v"></main><div id="bar"></div><nav id="nav"></nav><div id="sh"></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const STORE_KEY="skyfare:"+location.pathname.replace(/index\.html$/,"");
+const T={en:{search:"Search",trips:"Trips",alerts:"Alerts",ai:"Assistant",help:"Help",me:"Me",hero:"Fly <em>smarter</em>, pay less"},sw:{search:"Tafuta",trips:"Safari",alerts:"Arifa",ai:"Msaidizi",help:"Msaada",me:"Mimi",hero:"Safiri <em>kwa busara</em>, lipa kidogo"},fr:{search:"Chercher",trips:"Voyages",alerts:"Alertes",ai:"Assistant",help:"Aide",me:"Moi",hero:"Voyagez <em>malin</em>, payez moins"}};
+const t=k=>(T[S.lang]||T.en)[k]||T.en[k]||k;
+const REG=["East Africa","Africa","Middle East","Europe","Asia","Americas","Oceania"];
+const AP={NBO:["Nairobi",-1.3,36.9,REG[0]],MBA:["Mombasa",-4,39.6,REG[0]],KIS:["Kisumu",-.1,34.7,REG[0]],EDL:["Eldoret",.4,35.2,REG[0]],MYD:["Malindi",-3.2,40.1,REG[0]],LAU:["Lamu",-2.3,40.9,REG[0]],JRO:["Kilimanjaro",-3.4,37.1,REG[0]],EBB:["Entebbe",.04,32.4,REG[0]],KGL:["Kigali",-2,30.1,REG[0]],ZNZ:["Zanzibar",-6.2,39.2,REG[0]],DAR:["Dar es Salaam",-6.9,39.2,REG[0]],ADD:["Addis Ababa",9,38.8,REG[0]],
+JNB:["Johannesburg",-26.1,28.2,REG[1]],CPT:["Cape Town",-34,18.6,REG[1]],LOS:["Lagos",6.6,3.3,REG[1]],ACC:["Accra",5.6,-.2,REG[1]],CAI:["Cairo",30.1,31.4,REG[1]],CMN:["Casablanca",33.4,-7.6,REG[1]],LUN:["Lusaka",-15.3,28.5,REG[1]],HRE:["Harare",-17.9,31.1,REG[1]],MRU:["Mauritius",-20.4,57.7,REG[1]],
+DXB:["Dubai",25.3,55.4,REG[2]],DOH:["Doha",25.3,51.6,REG[2]],AUH:["Abu Dhabi",24.4,54.7,REG[2]],JED:["Jeddah",21.7,39.2,REG[2]],RUH:["Riyadh",25,46.7,REG[2]],
+LHR:["London",51.5,-.5,REG[3]],CDG:["Paris",49,2.5,REG[3]],AMS:["Amsterdam",52.3,4.8,REG[3]],FRA:["Frankfurt",50,8.6,REG[3]],MAD:["Madrid",40.5,-3.6,REG[3]],FCO:["Rome",41.8,12.2,REG[3]],ZRH:["Zurich",47.5,8.5,REG[3]],IST:["Istanbul",41.3,28.7,REG[3]],
+BOM:["Mumbai",19.1,72.9,REG[4]],DEL:["Delhi",28.6,77.1,REG[4]],SIN:["Singapore",1.4,104,REG[4]],BKK:["Bangkok",13.7,100.7,REG[4]],HKG:["Hong Kong",22.3,113.9,REG[4]],CAN:["Guangzhou",23.4,113.3,REG[4]],NRT:["Tokyo",35.8,140.4,REG[4]],
+JFK:["New York",40.6,-73.8,REG[5]],LAX:["Los Angeles",33.9,-118.4,REG[5]],ORD:["Chicago",42,-87.9,REG[5]],ATL:["Atlanta",33.6,-84.4,REG[5]],YYZ:["Toronto",43.7,-79.6,REG[5]],GRU:["São Paulo",-23.4,-46.5,REG[5]],SYD:["Sydney",-33.9,151.2,REG[6]]};
+const near=a=>Object.keys(AP).filter(k=>k!=a&&km(a,k)<1600).sort((x,y)=>km(a,x)-km(a,y)).slice(0,3);
+const HUB={KQ:"NBO",ET:"ADD",EK:"DXB",QR:"DOH",BA:"LHR",TK:"IST",SA:"JNB",LH:"FRA",AF:"CDG",FZ:"DXB",RW:"KGL",JM:"NBO",PW:"DAR"};
+const ALS=[["KQ","Kenya Airways",1,1,99999,0],["ET","Ethiopian",1,1,99999,0],["EK","Emirates",1,1,99999,600],["QR","Qatar Airways",1,1,99999,600],["TK","Turkish Airlines",1,1,99999,1000],["SA","South African",1,1,99999,1500],["BA","British Airways",0,1,99999,2500],["LH","Lufthansa",1,1,99999,2500],["AF","Air France",1,1,99999,2500],["FZ","flydubai",0,0,5000,600],["RW","RwandAir",1,0,4000,500],["JM","Jambojet",0,0,1300,0],["PW","Precision Air",0,0,1300,0]];
+const RATES={KES:[129,"KSh "],USD:[1,"$"],EUR:[.92,"€"],GBP:[.79,"£"]},CF={Economy:1,Business:3,"First Class":5.5};
+const THEMES=[["ocean","#0B1220"],["midnight","#0E0F13"],["sunrise","#FFF6EC"],["savanna","#14110A"]];
+let S={user:null,theme:"ocean",cur:"KES",lang:"en",bookings:[],notes:[{m:"Welcome to Skyfare! Turn on price alerts in the Alerts tab.",d:Date.now()}],favs:["DXB","ZNZ"],alerts:[],pax:{n:"",p:""},ff:"",cards:[],tickets:[],hist:[],priceAl:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem(STORE_KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(STORE_KEY,JSON.stringify(S))}catch(e){}};
+const fmt=u=>RATES[S.cur][1]+Math.round(u*RATES[S.cur][0]).toLocaleString();
+const iso=o=>new Date(Date.now()+o*864e5).toISOString().slice(0,10),today=iso(0);
+const addD=(d,n)=>new Date(new Date(d).getTime()+n*864e5).toISOString().slice(0,10);
+const hm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")},dh=m=>Math.floor(m/60)+"h "+(m%60)+"m";
+function rng(s){let h=1779033703;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+const km=(a,b)=>{const r=Math.PI/180,A=AP[a],B=AP[b];return 6371*2*Math.asin(Math.sqrt(Math.sin((B[1]-A[1])*r/2)**2+Math.cos(A[1]*r)*Math.cos(B[1]*r)*Math.sin((B[2]-A[2])*r/2)**2))};
+const code=v=>{v=(v||"").trim();const u=v.slice(0,3).toUpperCase();if(AP[u]&&(v.length==3||/^\w{3} [—-]/.test(v)))return u;const q=v.split(/ [—-]/)[0].toLowerCase();return Object.keys(AP).find(k=>AP[k][0].toLowerCase()==q)||Object.keys(AP).find(k=>q.length>1&&AP[k][0].toLowerCase().startsWith(q))||(AP[u]?u:undefined)};
+function flights(f,to,d){const r=rng(f+to+d),K=km(f,to),dayF=.85+rng(d)()*.4,o=[],pool=ALS.filter(a=>K<=a[4]&&K>=a[5]);
+ for(let i=0;i<14;i++){const al=pool[Math.floor(r()*pool.length)],st=K<900?0:Math.floor(r()*3),dur=Math.round(K/780*60+35+st*130+r()*40),dep=300+Math.floor(r()*72)*15;
+  o.push({id:f+to+d+i,al:al[0],an:al[1],meal:!!al[2],seat:!!al[3],bag:al[2]?(r()<.5?"23kg":"30kg"):"15kg",via:HUB[al[0]]||"DXB",f,to,d,st,dur,dep,p:(35+K*.085)*(.8+r()*.6)*(st?.85:1)*dayF})}
+ const mn=Math.min(...o.map(x=>x.p)),fs=Math.min(...o.map(x=>x.dur)),bs=o.reduce((a,x)=>x.p*x.dur<a.p*a.dur?x:a);o.forEach(x=>{x.cheap=x.p==mn;x.fast=x.dur==fs;x.best=x==bs});return o}
+const Q={type:"round",legs:[{f:"NBO",t:"DXB",d:iso(14)}],ret:iso(21),pax:1,cls:"Economy"},F={sort:"best",al:"",st:"",dep:"",arr:"",max:"",dur:""};
+let R=null,tab="search",CH=[{b:1,m:"Hi! I'm your travel assistant. Try: \"cheapest flight from Nairobi to Dubai\" or \"trip under 300 USD\"."}],BK=null;
+const P=(x)=>x.p*CF[Q.cls];
+const legsOf=()=>Q.type=="round"?[Q.legs[0],{f:Q.legs[0].t,t:Q.legs[0].f,d:Q.ret}]:Q.type=="one"?[Q.legs[0]]:Q.legs;
+function toast(m){const e=document.createElement("div");e.className="toast";e.textContent=m;document.body.append(e);setTimeout(()=>e.remove(),2200)}
+function note(m){S.notes.unshift({m,d:Date.now()});save()}
+function nextTheme(){const i=(THEMES.findIndex(x=>x[0]==S.theme)+1)%THEMES.length;setTheme(THEMES[i][0])}
+function setTheme(n){S.theme=n;document.documentElement.dataset.theme=n;document.querySelector('meta[name=theme-color]').content=THEMES.find(x=>x[0]==n)[1];save()}
+function go(x){tab=x;$("cur").innerHTML=Object.keys(RATES).map(c=>`<option ${c==S.cur?"selected":""}>${c}</option>`).join("");
+ $("nav").innerHTML='<div class="nb">✈ Sky<span>fare</span></div>'+[["search","🔍"],["trips","🎫"],["alerts","🔔"],["ai","✨"],["help","💬"],["me","👤"]].map(a=>`<button class="${tab==a[0]?"on":""}" onclick="go('${a[0]}')"><i>${a[1]}</i>${t(a[0])}</button>`).join("");
+ $("v").innerHTML=({search:vSearch,trips:vTrips,alerts:vAlerts,ai:vAi,help:vHelp,me:vMe})[tab]();bar()}
+const opts=a=>a.map(x=>`<option value="${x[0]}" ${x[2]?"selected":""}>${x[1]}</option>`).join("");
+function vSearch(){const ty=(k,n)=>`<button class="${Q.type==k?"on":""}" onclick="Q.type='${k}';go('search')">${n}</button>`,L=Q.type=="multi"?Q.legs:[Q.legs[0]];
+ return `<div class="hero"><div class="muted">${S.user?"Hi "+esc(S.user.n.split(" ")[0])+" 👋":"Welcome aboard"}</div><h1>${t("hero")}</h1></div>
+ <div class="card sc"><div class="seg">${ty("one","One-way")}${ty("round","Round-trip")}${ty("multi","Multi-city")}</div>
+ ${L.map((l,i)=>`<div class="rt"><div><label>From</label><input value="${esc(l.f)}" autocomplete="off" onfocus="dd(this,${i},'f',1)" oninput="dd(this,${i},'f')" onblur="ddx()" onchange="Q.legs[${i}].f=this.value"></div><button class="sw" onclick="swp(${i})" title="Swap">⇄</button><div><label>To</label><input value="${esc(l.t)}" autocomplete="off" onfocus="dd(this,${i},'t',1)" oninput="dd(this,${i},'t')" onblur="ddx()" onchange="Q.legs[${i}].t=this.value"></div></div>
+ <div class="row" style="margin-bottom:10px"><div><label>${Q.type=="round"?"Depart":"Date"}</label><input type="date" min="${today}" value="${l.d}" onchange="Q.legs[${i}].d=this.value"></div>${Q.type=="round"&&!i?`<div><label>Return</label><input type="date" min="${today}" value="${Q.ret}" onchange="Q.ret=this.value"></div>`:""}</div>`).join("")}
+ ${Q.type=="multi"?`<button class="ghost" style="margin-bottom:10px" onclick="Q.legs.push({f:Q.legs.at(-1).t,t:'',d:addD(Q.legs.at(-1).d,4)});go('search')">+ Add city</button>`:""}
+ <div class="row"><div><label>Passengers</label><input type="number" min="1" max="9" value="${Q.pax}" onchange="Q.pax=Math.max(1,Math.min(9,+this.value||1))"></div><div><label>Class</label><select onchange="Q.cls=this.value;R&&draw()">${Object.keys(CF).map(c=>`<option ${c==Q.cls?"selected":""}>${c}</option>`).join("")}</select></div></div>
+ <p style="margin:14px 0 0"><button class="btn" style="width:100%" onclick="run()">Search flights ✈</button></p></div>${R?results():discover()}`}
+let DDS=null;
+function dd(el,i,k,all){DDS={el,i,k};if(all)el.select();document.querySelectorAll(".dd").forEach(e=>e.remove());const q=all?"":el.value.toLowerCase().trim(),d=document.createElement("div");d.className="dd";let h="";
+ for(const g of REG){const ks=Object.keys(AP).filter(c=>AP[c][3]==g&&(!q||(c+" "+AP[c][0]+" "+g).toLowerCase().includes(q)));if(ks.length)h+=`<div class="g">${g}</div>`+ks.map(c=>`<div onmousedown="pickAp(event,'${c}')"><span><b>${c}</b> ${AP[c][0]}</span></div>`).join("")}
+ d.innerHTML=h||'<div class="g">No airports match</div>';el.parentNode.append(d)}
+function ddx(){setTimeout(()=>document.querySelectorAll(".dd").forEach(e=>e.remove()),150)}
+function pickAp(e,c){e.preventDefault();const{el,i,k}=DDS;Q.legs[i][k]=c;el.value=c+" — "+AP[c][0];document.querySelectorAll(".dd").forEach(x=>x.remove());el.blur()}
+function swp(i){const l=Q.legs[i];[l.f,l.t]=[l.t,l.f];go("search")}
+function discover(){const o=code(Q.legs[0].f)||"NBO",ds=Object.keys(AP).filter(k=>k!=o).map(k=>({k,p:Math.min(...flights(o,k,addD(today,14)).map(x=>x.p))})).sort((a,b)=>a.p-b.p).slice(0,6);
+ return `<h2>Trending from ${AP[o][0]}</h2><div class="row">${ds.map(d=>`<div class="card dest" onclick="Q.legs[0].t='${d.k}';run()"><div class="cd">${d.k}</div><b>${AP[d.k][0]}</b> <span onclick="event.stopPropagation();fav('${d.k}')" style="float:right;font-size:18px">${S.favs.includes(d.k)?"♥":"♡"}</span><div class="price">${fmt(d.p)}</div></div>`).join("")}</div>
+ <div class="card"><label>Travel recommendations: my budget (USD)</label><input type="number" id="bud" placeholder="e.g. 300" oninput="rec()"><div id="rec" class="muted" style="margin-top:6px"></div></div>`}
+function rec(){const b=+$("bud").value,o=code(Q.legs[0].f)||"NBO";$("rec").innerHTML=b?Object.keys(AP).filter(k=>k!=o&&Math.min(...flights(o,k,addD(today,14)).map(x=>x.p))<=b).map(k=>AP[k][0]).join(", ")||"Nothing under that budget.":""}
+function fav(k){S.favs=S.favs.includes(k)?S.favs.filter(x=>x!=k):[...S.favs,k];save();go(tab)}
+function run(){const L=legsOf().map(l=>({f:code(l.f),t:code(l.t),d:l.d}));if(L.some(l=>!l.f||!l.t||l.f==l.t||!l.d))return toast("Check airports and dates");if(Q.type=="round"&&Q.ret<L[0].d)return toast("Return is before departure");
+ R={L,sel:L.map(()=>null),li:0};F.n=8;S.hist.unshift(L.map(l=>l.f+"→"+l.t).join(" · ")+" "+L[0].d);S.hist=S.hist.slice(0,20);save();history.pushState({r:1},"");go("search")}
+addEventListener("popstate",()=>{if(R){R=null;go("search")}});
+function draw(){go("search")}
+function flt(){let l=R.L[R.li],a=flights(l.f,l.t,l.d);const hr=x=>x/60;
+ a=a.filter(x=>(!F.al||x.al==F.al)&&(F.st==""||(F.st=="2"?x.st>=2:x.st==+F.st))&&(!F.dep||(F.dep=="m"?x.dep<720:F.dep=="a"?x.dep>=720&&x.dep<1080:x.dep>=1080))&&(!F.arr||((m=>F.arr=="m"?m<720:F.arr=="a"?m>=720&&m<1080:m>=1080)((x.dep+x.dur)%1440)))&&(!F.max||P(x)*RATES[S.cur][0]<=+F.max)&&(!F.dur||hr(x.dur)<=+F.dur));
+ return a.sort((x,y)=>F.sort=="price"?x.p-y.p:F.sort=="fast"?x.dur-y.dur:F.sort=="dep"?x.dep-y.dep:x.p*x.dur-y.p*y.dur)}
+function results(){const l=R.L[R.li],all=flights(l.f,l.t,l.d),list=flt(),dp=[-3,-2,-1,0,1,2,3].map(o=>({d:addD(l.d,o),p:Math.min(...flights(l.f,l.t,addD(l.d,o)).map(x=>x.p))})).filter(x=>x.d>=today),mn=Math.min(...dp.map(x=>x.p));
+ const d0=Math.ceil((new Date(l.d)-new Date(today))/864e5),dir=rng(l.f+l.t+"p")()<.5||d0<14,hue=c=>`hsl(${(c.charCodeAt(0)*37+c.charCodeAt(1)*17)%360} 65% 42%)`;
+ const sel=(k,a)=>`<select onchange="F.${k}=this.value;draw()">${opts(a.map(x=>[x[0],x[1],F[k]==x[0]]))}</select>`;
+ const byAl=Object.values(all.reduce((m,x)=>{(m[x.al]=m[x.al]||x).p>x.p&&(m[x.al]=x);return m},{}));
+ const nb=a=>near(a).map(k=>`<a href="#" onclick="R.L[R.li].${a==l.f?"f":"t"}='${k}';draw();return false" style="color:var(--accent)">${AP[k][0]} (${k})</a>`).join(", ");
+ return `<div class="seg" style="margin-top:6px">${R.L.map((x,i)=>`<button class="${i==R.li?"on":""}" onclick="R.li=${i};draw()">${x.f}→${x.t}${R.sel[i]?" ✓":""}</button>`).join("")}</div><div class="muted">${AP[l.f][0]} to ${AP[l.t][0]} · ${l.d} · ${Q.pax} pax · ${Q.cls}</div>
+ <div class="card" style="margin-top:10px"><b>Flexible dates</b><div class="dates">${dp.map(x=>`<button class="ghost ${x.d==l.d?"on":""}" onclick="setD('${x.d}')">${x.d.slice(5)}<br><b style="color:${x.p==mn?"var(--good)":"inherit"}">${fmt(x.p*CF[Q.cls])}</b></button>`).join("")}</div>
+ <div class="muted">Nearby airports: ${nb(l.f)||"none"} → ${nb(l.t)||"none"}</div>
+ <div class="muted" style="margin-top:6px">📈 Price prediction: ${dir?"prices likely to rise ~"+(5+Math.floor(rng(l.d)()*9))+"%. Book now.":"prices may drop soon. You can wait a few days."}</div>
+ <div class="chips"><button class="ghost" onclick="S.alerts.push({r:'${l.f}-${l.t}',p:${Math.round(mn)}});save();toast('Fare alert set')">🔔 Fare alert</button><button class="ghost" onclick="fav('${l.t}')">♥ Save</button><button class="ghost" onclick="askAbout()">✨ Ask AI</button></div></div>
+ <div class="card"><div class="row">${sel("sort",[["best","Recommended"],["price","Cheapest"],["fast","Fastest"],["dep","Earliest"]])}${sel("al",[["","All airlines"],...ALS.map(a=>[a[0],a[1]])])}${sel("st",[["","Any stops"],["0","Nonstop"],["1","1 stop"],["2","2+ stops"]])}${sel("dep",[["","Depart: any"],["m","Morning"],["a","Afternoon"],["e","Evening"]])}${sel("arr",[["","Arrive: any"],["m","Morning"],["a","Afternoon"],["e","Evening"]])}<input type="number" placeholder="Max price (${S.cur})" value="${F.max}" onchange="F.max=this.value;draw()"><input type="number" placeholder="Max hours" value="${F.dur}" onchange="F.dur=this.value;draw()"></div>
+ <div class="muted" style="margin-top:8px">By airline: ${byAl.map(x=>x.al+" "+fmt(P(x))).join(" · ")}</div></div>
+ <div class="muted" style="margin:4px 0 8px">Showing ${Math.min(list.length,F.n||8)} of ${list.length} flights</div><div class="fgrid">${list.slice(0,F.n||8).map(x=>`<div class="card fl ${R.sel[R.li]==x.id?"sel":""}"><div class="fh"><span class="al" style="background:${hue(x.al)}">${x.al}</span><div><b>${x.an}</b><div class="muted">${Q.cls}</div></div><div class="chips" style="margin:0 0 0 auto;justify-content:flex-end">${x.cheap?'<span class="tag g">Cheapest</span>':""}${x.fast?'<span class="tag a">Fastest</span>':""}${x.best?'<span class="tag a">Recommended</span>':""}</div></div>
+ <div><div class="times"><div><b>${hm(x.dep)}</b><div class="muted">${x.f}</div></div><div class="line"><i>✈</i>${dh(x.dur)} · ${x.st?x.st+" stop"+(x.st>1?"s":""):"Nonstop"}</div><div><b>${hm(x.dep+x.dur)}</b>${x.dep+x.dur>=1440?"<sup>+1</sup>":""}<div class="muted">${x.to}</div></div></div>
+ <div class="chips"><span class="tag">🧳 ${x.bag}</span><span class="tag">${x.meal?"🍽 Meal":"No meal"}</span><span class="tag">${x.seat?"💺 Seat selection":"Seat fee"}</span>${x.st?`<span class="tag">Via ${x.via}${x.st>1?" +1":""}</span>`:""}</div></div><div class="tear"></div>
+ <div class="pr"><div class="price">${fmt(P(x))} <small>/person</small></div><button class="btn" onclick="pick('${x.id}')">${R.sel[R.li]==x.id?"Selected ✓":"Select"}</button></div></div>`).join("")||'<div class="card muted">No flights match these filters.</div>'}</div>${list.length>(F.n||8)?`<p style="text-align:center"><button class="ghost" onclick="F.n=(F.n||8)+6;draw()">Show ${Math.min(6,list.length-(F.n||8))} more flights</button></p>`:""}`}
+function setD(d){R.L[R.li].d=d;draw()}
+function pick(id){R.sel[R.li]=id;if(R.li<R.L.length-1)R.li++;draw()}
+const picked=()=>R.L.map((l,i)=>flights(l.f,l.t,l.d).find(x=>x.id==R.sel[i]));
+function bar(){const b=$("bar");if(tab=="search"&&R&&R.sel.every(Boolean)){const p=picked();b.innerHTML=`<div class="bar"><div><b>${fmt(p.reduce((s,x)=>s+P(x),0)*Q.pax)}</b><div class="muted">${p.length} flight(s) · before taxes</div></div><button class="btn" onclick="openBook()">Book now</button></div>`}else b.innerHTML=""}
+const taken=(id,s)=>rng(id+s)()<.3,SR=[...Array(8).keys()].map(i=>i+1);
+function tot(){const p=picked(),base=p.reduce((s,x)=>s+P(x),0)*Q.pax,tx=base*.12;return{base,tx,bag:BK.bags*30,seat:BK.seats.length*8,fee:5,all:base+tx+BK.bags*30+BK.seats.length*8+5}}
+function openBook(){BK={pax:[...Array(Q.pax)].map((_,i)=>({n:i?"":(S.user?S.user.n:S.pax.n),p:i?"":S.pax.p})),seats:[],bags:0,assist:"",pay:"card"};book()}
+function book(){const p=picked(),T0=tot(),f=p[0];$("sh").innerHTML=`<div class="sheet"><div><h2>Book your trip <button class="ghost" style="float:right" onclick="$('sh').innerHTML=''">✕</button></h2>
+ ${p.map(x=>`<div class="muted">${x.an} ${x.f}→${x.to} · ${x.d} · ${hm(x.dep)}–${hm(x.dep+x.dur)}</div>`).join("")}
+ <h3 style="margin-top:12px">Passengers</h3>${BK.pax.map((x,i)=>`<div class="row" style="margin-bottom:6px"><input placeholder="Full name (as on passport) ${i+1}" value="${esc(x.n)}" onchange="BK.pax[${i}].n=this.value"><input placeholder="Passport / ID no." value="${esc(x.p)}" onchange="BK.pax[${i}].p=this.value"></div>`).join("")}
+ <div class="row"><div><label>Travel class</label><select onchange="Q.cls=this.value;book()">${Object.keys(CF).map(c=>`<option ${c==Q.cls?"selected":""}>${c}</option>`).join("")}</select></div><div><label>Extra bags (23kg, ${fmt(30)} each)</label><input type="number" min="0" max="9" value="${BK.bags}" onchange="BK.bags=Math.max(0,+this.value||0);book()"></div></div>
+ <div style="margin-top:8px"><label>Special assistance</label><select onchange="BK.assist=this.value"><option value="">None</option><option>Wheelchair</option><option>Visual / hearing support</option><option>Traveling with infant</option><option>Medical assistance</option></select></div>
+ <h3 style="margin-top:12px">Seats (${BK.seats.length}/${Q.pax}) · ${fmt(8)} each</h3><div class="seats">${SR.map(r=>"ABCDEF".split("").map(c=>c+r).map(s=>`<button class="${taken(f.id,s)?"x":BK.seats.includes(s)?"s":""}" ${taken(f.id,s)?"disabled":""} onclick="seat('${s}')">${s}</button>`).join("")).join("")}</div>
+ <div class="card" style="margin-top:12px"><b>Price breakdown</b><div class="row" style="display:block;line-height:1.7">Fares (${Q.pax} × ${p.length}) ${fmt(T0.base)}<br>Taxes &amp; airport fees ${fmt(T0.tx)}<br>Extra bags ${fmt(T0.bag)} · Seats ${fmt(T0.seat)}<br>Service fee ${fmt(T0.fee)}<br><span class="price">Total ${fmt(T0.all)}</span></div></div>
+ <h3>Payment</h3><div class="chips">${[["card","💳 Card"],["mpesa","M-Pesa"],["wallet","Wallet"]].map(m=>`<button class="ghost ${BK.pay==m[0]?"on":""}" onclick="BK.pay='${m[0]}';book()">${m[1]}</button>`).join("")}</div>
+ ${BK.pay=="card"?`<div class="row"><input id="cn" inputmode="numeric" placeholder="Card number"><input placeholder="MM/YY" style="max-width:90px"><input placeholder="CVC" style="max-width:80px"></div>${S.cards.map(c=>`<div class="muted">Saved: ${c}</div>`).join("")}<label><input type="checkbox" id="sc" style="width:auto"> Save this card (last 4 digits only)</label>`:BK.pay=="mpesa"?`<input id="mp" placeholder="M-Pesa phone, e.g. 07xx xxx xxx"><div class="muted">You'll get an STK push to confirm.</div>`:`<select id="wl"><option>Apple Pay</option><option>Google Pay</option><option>PayPal</option></select>`}
+ <p class="muted">🔒 Demo checkout: no real payment is taken and no data leaves this device.</p><button class="btn" style="width:100%" onclick="pay()">Pay ${fmt(T0.all)}</button></div></div>`}
+function seat(s){const i=BK.seats.indexOf(s);if(i>=0)BK.seats.splice(i,1);else if(BK.seats.length<Q.pax)BK.seats.push(s);else BK.seats.shift(),BK.seats.push(s);book()}
+function pay(){if(BK.pax.some(x=>!x.n.trim()||!x.p.trim()))return toast("Fill in all passenger details");
+ if(BK.pay=="card"&&($("cn").value.replace(/\D/g,"").length<12))return toast("Enter a valid card number");if(BK.pay=="mpesa"&&$("mp").value.replace(/\D/g,"").length<9)return toast("Enter M-Pesa number");
+ const lab=BK.pay=="card"?"Card":BK.pay=="mpesa"?"M-Pesa":$("wl").value;if(BK.pay=="card"&&$("sc").checked)S.cards.push("Card •••• "+$("cn").value.replace(/\D/g,"").slice(-4));
+ $("sh").firstChild.firstChild.innerHTML="<h2>Processing payment…</h2>";setTimeout(()=>{const T0=tot(),ref="SKY"+Math.random().toString(36).slice(2,8).toUpperCase();
+ S.bookings.unshift({ref,legs:picked().map(x=>({...x})),cls:Q.cls,pax:BK.pax,seats:BK.seats,bags:BK.bags,assist:BK.assist,total:T0.all,cur:S.cur,pay:lab,status:"Confirmed",at:Date.now(),tn:T0});
+ S.pax={n:BK.pax[0].n,p:BK.pax[0].p};note("✅ Booking "+ref+" confirmed. E-ticket ready in Trips.");note("⏰ Check-in reminder: opens 24h before departure for "+ref);save();R=null;$("sh").innerHTML="";toast("Payment confirmed ✓");go("trips")},1200)}
+const bk=r=>S.bookings.find(b=>b.ref==r);
+function vTrips(){const up=S.bookings.filter(b=>b.status!="Cancelled"&&b.legs[0].d>=today),pr=S.bookings.filter(x=>!up.includes(x)),c=b=>`<div class="card"><div class="chips"><b>${b.ref}</b><span class="tag ${b.status=="Confirmed"?"g":""}">${b.status}</span></div>${b.legs.map(l=>`<div>${l.an}: ${AP[l.f][0]} → ${AP[l.to][0]} · ${l.d} ${hm(l.dep)}</div>`).join("")}<div class="muted">${b.pax.map(p=>esc(p.n)).join(", ")} · ${b.cls} · paid ${RATES[b.cur][1]}${Math.round(b.total*RATES[b.cur][0]).toLocaleString()} via ${b.pay}</div>
+ <div class="chips"><button class="ghost" onclick="tkt('${b.ref}')">E-ticket</button><button class="ghost" onclick="rcpt('${b.ref}')">Receipt</button>${b.status=="Confirmed"?`<button class="ghost" onclick="chg('${b.ref}')">Change date</button><button class="ghost" onclick="cx('${b.ref}')">Cancel</button><button class="ghost" onclick="toast('Confirmation resent')">Resend</button>`:""}${b.status=="Cancelled"?`<button class="ghost" onclick="bk('${b.ref}').status='Refund requested';save();note('Refund requested for ${b.ref}');go('trips')">Request refund</button>`:""}</div></div>`;
+ return `<h1>My trips</h1>${S.bookings.length?"":'<div class="card muted">No bookings yet. Search a flight to get started.</div>'}${up.length?"<h2>Upcoming</h2>"+up.map(c).join(""):""}${pr.length?"<h2>Previous & cancelled</h2>"+pr.map(c).join(""):""}
+ <h2>Trip planner</h2><div class="card">${up.length?[...up].sort((a,b)=>a.legs[0].d>b.legs[0].d?1:-1).flatMap(b=>b.legs).map(l=>`<div>📅 ${l.d} · ${hm(l.dep)} · ${l.f} → ${l.to} <span class="muted">(${l.an})</span></div>`).join(""):'<span class="muted">Your itinerary will appear here.</span>'}</div>`}
+function cx(r){if(!confirm("Cancel booking "+r+"? A refund can be requested afterwards."))return;bk(r).status="Cancelled";note("❌ Booking "+r+" cancelled.");save();go("trips")}
+function chg(r){const d=prompt("New departure date (YYYY-MM-DD). Change fee "+fmt(25)+" per booking:",addD(bk(r).legs[0].d,1));if(!d||!/^\d{4}-\d\d-\d\d$/.test(d)||d<today)return toast("Invalid date");const b=bk(r),sh=Math.round((new Date(d)-new Date(b.legs[0].d))/864e5);b.legs.forEach(l=>l.d=addD(l.d,sh));b.total+=25;note("🔁 "+r+" moved to "+d);save();go("trips")}
+function tkt(r){const b=bk(r);$("sh").innerHTML=`<div class="sheet"><div><h2>E-ticket ${b.ref} <button class="ghost" style="float:right" onclick="$('sh').innerHTML=''">✕</button></h2>${b.legs.map(l=>b.pax.map((p,i)=>`<div class="tk"><b>${esc(p.n)}</b><div>${l.an} · ${AP[l.f][0]} (${l.f}) → ${AP[l.to][0]} (${l.to})</div><div class="muted">${l.d} · Dep ${hm(l.dep)} · Class ${b.cls} · Seat ${b.seats[i]||"at check-in"} · Gate ${"ABCD"[l.dep%4]}${l.dep%20+1}</div><div class="bc"></div></div>`).join("")).join("")}<button class="btn" onclick="rcpt('${r}')">Download invoice</button></div></div>`}
+function rcpt(r){const b=bk(r),k=RATES[b.cur],f=u=>k[1]+Math.round(u*k[0]).toLocaleString(),tn=b.tn,tx=`SKYFARE RECEIPT / INVOICE\nRef: ${b.ref}\nDate: ${new Date(b.at).toLocaleString()}\nPassengers: ${b.pax.map(p=>p.n).join(", ")}\n${b.legs.map(l=>`${l.an} ${l.f}-${l.to} ${l.d} ${hm(l.dep)}`).join("\n")}\nFares: ${f(tn.base)}\nTaxes: ${f(tn.tx)}\nBags: ${f(tn.bag)}\nSeats: ${f(tn.seat)}\nService fee: ${f(tn.fee)}\nTOTAL PAID: ${f(b.total)} via ${b.pay}\nStatus: ${b.status}\n(Demo document)`,a=document.createElement("a");a.href=URL.createObjectURL(new Blob([tx],{type:"text/plain"}));a.download="skyfare-"+r+".txt";a.click()}
+function vAlerts(){return `<h1>Alerts</h1><div class="card"><label><input type="checkbox" style="width:auto" ${S.priceAl?"checked":""} onchange="S.priceAl=this.checked;save()"> Price drop alerts</label>${S.alerts.map((a,i)=>`<div class="muted">🔔 ${a.r} · notify below ${fmt(a.p)} <a href="#" style="color:var(--accent)" onclick="S.alerts.splice(${i},1);save();go('alerts');return false">remove</a></div>`).join("")}<p><button class="btn" onclick="sim()">Simulate live flight alerts</button></p></div>${S.notes.map(n=>`<div class="card">${esc(n.m)}<div class="muted">${new Date(n.d).toLocaleString()}</div></div>`).join("")}`}
+function sim(){const b=S.bookings.find(x=>x.status=="Confirmed"),r=b?b.ref+" ("+b.legs[0].f+"→"+b.legs[0].to+")":"your flight";["⏱ Delay alert: "+r+" is delayed by 40 minutes.","🚪 Gate change: "+r+" now boards at gate B7.","🛂 Check-in is open for "+r,"🛫 Boarding starts in 45 minutes for "+r,"📉 Price drop: Nairobi → Dubai fell 12%.","⚠️ Cancellation notice: a sample alert. Rebook or request a refund in Trips."].forEach(m=>note(m));toast("Alerts added");go("alerts")}
+function bot(q){q=q.toLowerCase();const c=Object.keys(AP).filter(k=>q.includes(AP[k][0].toLowerCase())||new RegExp("\\b"+k.toLowerCase()+"\\b").test(q));
+ if(/refund|cancel/.test(q))return"Cancel from Trips, then tap Request refund. Refunds return to your original payment method in 5-10 days.";if(/bag|luggage/.test(q))return"Economy usually includes 15-30kg checked baggage (see each flight card). Extra bags can be added at booking.";if(/m-?pesa/.test(q))return"Choose M-Pesa at payment, enter your number, and approve the STK push.";if(/change|date/.test(q))return"Open Trips and tap Change date. A small change fee applies.";
+ const b=q.match(/(\d+)\s*(usd|\$|dollars)?/);if(/under|budget|below|cheap destination/.test(q)&&b){const o=c[0]||"NBO",ds=Object.keys(AP).filter(k=>k!=o&&Math.min(...flights(o,k,addD(today,14)).map(x=>x.p))<=+b[1]).map(k=>AP[k][0]);return ds.length?"Within $"+b[1]+" from "+AP[o][0]+": "+ds.join(", ")+".":"Nothing that low from "+AP[o][0]+" yet."}
+ if(c.length>=2){const idx=[q.indexOf(AP[c[0]][0].toLowerCase()),q.indexOf(AP[c[1]][0].toLowerCase())];const [f,to]=(idx[0]<0||idx[1]<0||idx[0]<idx[1])?c:[c[1],c[0]];Q.type="one";Q.legs=[{f,t:to,d:addD(today,14)}];F.sort=/fast/.test(q)?"fast":/cheap/.test(q)?"price":"best";setTimeout(()=>{tab="search";run()},900);return"Searching "+AP[f][0]+" → "+AP[to][0]+" (sorted: "+F.sort+")…"}
+ return"I can search flights (\"Nairobi to Dubai cheapest\"), suggest trips by budget (\"under 300 USD\") and answer questions on baggage, refunds, M-Pesa or changes."}
+function vAi(){return `<h1>Travel assistant</h1><div class="muted" style="margin-bottom:8px">${AI.on?"Powered by your Colab AI server":"Basic mode. Connect your Colab AI for smarter answers."} <a href="#" style="color:var(--accent)" onclick="srv();return false">AI server</a></div><div class="card">${CH.map((m,i)=>`<div class="msg ${m.b?"bot":"me"}" ${i==CH.length-1?'id="last"':""}>${esc(m.m)}</div>`).join("")}<div class="row" style="flex-wrap:nowrap"><input id="ci" placeholder="Ask me anything…" onkeydown="if(event.key=='Enter')chat()"><button class="btn" style="flex:0 0 auto;min-width:0" onclick="chat()">Send</button></div></div>`}
+function chat(v){v=v||$("ci").value.trim();if(!v)return;CH.push({m:v},{b:1,m:"…"});if(tab!="ai")tab="ai";go("ai");askAI(v,$("last"),CH.slice(-9,-2));$("ci")&&$("ci").focus()}
+function askAbout(){chat("Which of these flights is the best value, and should I book now?")}
+const sysP=()=>{let c="";if(R){try{c=" Current results for "+R.L[R.li].f+"-"+R.L[R.li].t+" "+R.L[R.li].d+" (USD): "+flt().slice(0,5).map(x=>x.an+" "+hm(x.dep)+" "+dh(x.dur)+" "+x.st+" stops "+Math.round(P(x))).join("; ")+"."}catch(e){}}
+ return "You are Skyfare's friendly flight assistant. Reply in at most 4 short sentences. Prices are USD unless asked. Today is "+today+". Airports: "+Object.keys(AP).map(k=>k+"="+AP[k][0]).join(", ")+"."+c+" Use only the prices given; never invent flights. If the user wants to search flights, end with one extra line: ACTION {\"from\":\"NBO\",\"to\":\"DXB\",\"date\":\"YYYY-MM-DD\",\"sort\":\"price|fast|best\"} using airport codes."};
+async function askAI(q,el,hist){const done=m=>{el&&(el.textContent=m);CH.length&&CH[CH.length-1].b&&el&&el.id=="last"&&(CH[CH.length-1].m=m)};
+ if(!AI.on){const m=bot(q);return done(m)}
+ try{const msgs=[...(hist||[]).map(m=>({role:m.b?"assistant":"user",content:m.m})),{role:"user",content:q}];AI.settings.think=!!S.think;
+  const r=await AI.chat(msgs,{system:sysP(),onToken:x=>el&&(el.textContent=x.replace(/ACTION\s*\{.*$/s,"").trim())});
+  const a=r.match(/ACTION\s*(\{.*\})/s),clean=r.replace(/ACTION\s*\{.*$/s,"").trim()||"Searching…";done(clean);
+  if(a){try{const j=JSON.parse(a[1]),f=code(j.from),to=code(j.to);if(f&&to){Q.type="one";Q.legs=[{f,t:to,d:j.date&&j.date>=today?j.date:addD(today,14)}];F.sort=["price","fast","best"].includes(j.sort)?j.sort:"best";setTimeout(()=>{tab="search";run()},900)}}catch(e){}}}
+ catch(e){done(AI.explain(e)+"\n\n"+bot(q))}}
+const FAQ=[["How do I change my flight?","Trips → Change date. Fees depend on the fare."],["Which payment methods work?","Cards, M-Pesa and digital wallets."],["When does check-in open?","24 hours before departure; we send a reminder."],["What if my flight is delayed or cancelled?","We send alerts. You can rebook or request a refund in Trips."]];
+function vHelp(){return `<h1>Help</h1><div class="card"><b>Live chat & AI bot</b> <span class="muted">${AI.on?"(Colab AI)":"(basic)"}</span><div id="hc" class="muted" style="margin:8px 0;white-space:pre-wrap">Ask a question below.</div><div class="row" style="flex-wrap:nowrap"><input id="hq" placeholder="Type your question" onkeydown="if(event.key=='Enter')helpQ()"><button class="btn" style="flex:0 0 auto;min-width:0" onclick="helpQ()">Ask</button></div></div>
+ <div class="card"><b>FAQs</b>${FAQ.map(f=>`<details><summary>${f[0]}</summary><div class="muted">${f[1]}</div></details>`).join("")}</div>
+ <div class="card">📞 <a href="tel:+254700000000" style="color:var(--accent)">+254 700 000 000</a> · ✉️ <a href="mailto:help@skyfare.example" style="color:var(--accent)">help@skyfare.example</a><br>🚨 Emergency travel assistance (24/7): <a href="tel:+254711000000" style="color:var(--accent)">+254 711 000 000</a></div>
+ <div class="card"><b>Complaint / refund request</b><div class="row" style="margin:8px 0"><select id="tt"><option>Complaint</option><option>Refund request</option></select><input id="td" placeholder="Describe the issue"></div><button class="btn" onclick="tk()">Submit</button>${S.tickets.map(x=>`<div class="muted">#${x.id} ${x.k}: ${esc(x.d)} · <b>${x.s}</b></div>`).join("")}</div>`}
+function helpQ(){const q=$("hq").value.trim();if(q){$("hc").textContent="…";askAI(q,$("hc"),[])}}
+function tk(){const d=$("td").value.trim();if(!d)return;S.tickets.unshift({id:1000+S.tickets.length,k:$("tt").value,d,s:"Open"});save();go("help")}
+function vMe(){const u=S.user;return `<h1>Account</h1>${u?`<div class="card"><b>${esc(u.n)}</b><div class="muted">${esc(u.e)}</div><button class="ghost" onclick="S.user=null;save();go('me')">Sign out</button></div>`:`<div class="card"><b>Sign in or register</b><div class="row" style="margin:8px 0"><input id="un" placeholder="Name"><input id="ue" placeholder="Email"><input id="up" type="password" placeholder="Password"></div><button class="btn" onclick="login($('un').value||'Traveller',$('ue').value)">Continue</button> <button class="ghost" onclick="login('Google user','user@gmail.com')">Google</button> <button class="ghost" onclick="login('Apple user','user@icloud.com')">Apple</button><p class="muted">Demo sign-in: stored on this device only.</p></div>`}
+ <div class="card"><b>Preferences</b><div class="chips">${THEMES.map(x=>`<button class="ghost ${S.theme==x[0]?"on":""}" onclick="setTheme('${x[0]}');go('me')">${x[0]}</button>`).join("")}</div><div class="row"><div><label>Language</label><select onchange="S.lang=this.value;save();go('me')">${opts([["en","English"],["sw","Kiswahili"],["fr","Français"]].map(x=>[...x,x[0]==S.lang]))}</select></div><div><label>Frequent flyer no.</label><input value="${esc(S.ff)}" placeholder="e.g. KQ 1234567" onchange="S.ff=this.value;save()"></div></div></div>
+ <div class="card"><b>Colab AI server</b> <span class="muted">${AI.on?"online":"offline"}</span><div><button class="ghost" style="margin-top:6px" onclick="srv()">Connect / settings</button></div></div><div class="card"><b>Saved passenger</b><div class="row" style="margin:6px 0"><input placeholder="Name" value="${esc(S.pax.n)}" onchange="S.pax.n=this.value;save()"><input placeholder="Passport no." value="${esc(S.pax.p)}" onchange="S.pax.p=this.value;save()"></div><b>Payment methods</b><div class="muted">${S.cards.join(", ")||"None saved (tick Save card at checkout)"}</div></div>
+ <div class="card"><b>Favourite destinations</b><div class="chips">${S.favs.map(k=>`<button class="ghost" onclick="Q.legs[0].t='${k}';go('search')">♥ ${AP[k][0]}</button>`).join("")||'<span class="muted">None</span>'}</div><b>Travel history</b><div class="muted">${S.hist.join("<br>")||"No searches yet"}</div></div>`}
+function login(n,e){S.user={n,e:e||"you@example.com"};note("👋 Signed in as "+n);save();go("me")}
+/* ═══ Colab AI server (from the NAIROlab core): chat with an Ollama model through the Colab tunnel ═══ */
+const AI=(()=>{let BASE="";const settings={chatModel:localStorage.getItem("ai_model")||"qwen3:8b",temperature:.2,think:false};
+ async function request(path,body){if(!BASE)throw new Error("Not connected. Paste the tunnel URL and press Connect.");const o=body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)};const r=await fetch(BASE+path,o);if(!r.ok)throw new Error("HTTP "+r.status+" from "+path+": "+(await r.text()).slice(0,200));return r}
+ async function connect(url){const c=String(url||"").trim().replace(/\/+$/,"");if(!/^https?:\/\//.test(c))throw new Error("The URL must start with https://");BASE=c;try{const d=await(await request("/api/tags")).json();return d.models.map(m=>m.name)}catch(e){BASE="";throw e}}
+ const cleanUp=t=>t.replace(/<think>[\s\S]*?(<\/think>|$)/g,"").trim();
+ async function chat(messages,{system,onToken,onThinking,think=settings.think}={}){const all=system?[{role:"system",content:system},...messages]:messages;
+  const reply=await request("/api/chat",{model:settings.chatModel,messages:all,stream:true,think:Boolean(think),options:{temperature:settings.temperature}});
+  const rd=reply.body.getReader(),dec=new TextDecoder();let pend="",text="",th="";
+  const take=l=>{if(!l.trim())return;const c=JSON.parse(l);if(c.error)throw new Error(c.error);const m=c.message||{};if(m.thinking){th+=m.thinking;onThinking&&onThinking(th)}text+=m.content||"";if(m.content&&onToken)onToken(cleanUp(text))};
+  while(true){const{value,done}=await rd.read();if(done)break;pend+=dec.decode(value,{stream:true});const ls=pend.split("\n");pend=ls.pop();ls.forEach(take)}take(pend);return cleanUp(text)}
+ function explain(e){const t=String((e&&e.message)||e);if(/Failed to fetch|NetworkError|Load failed|fetch failed/.test(t))return"Could not reach the AI server. Check the URL, that the Colab cell is still running, and that this is the newest tunnel URL.";if(t.includes("HTTP 403"))return"The server refused the request (403). Check the Colab notebook's OLLAMA_ORIGINS and host-header settings.";if(/model .*not found/i.test(t))return"The server doesn't have that model. Pull it in Colab first. ("+t+")";return t}
+ return{settings,connect,chat,explain,on:false}})();
+function pill(txt,c){const e=$("st");e.textContent=txt;e.className="pill "+(c||"")}
+async function connectTo(url,{quiet=false}={}){pill("Connecting…");try{await AI.connect(url);AI.on=true;try{localStorage.setItem("ollama_url",url.trim())}catch(e){}pill("AI online","good");const u=$("url");u&&(u.value=url.trim());return true}catch(e){AI.on=false;pill("AI offline","bad");if(!quiet)toast(AI.explain(e).slice(0,70));return false}}
+async function connectFromLink(url){try{localStorage.setItem("ollama_url",url.trim())}catch(e){}for(let i=1;i<=4;i++){if(await connectTo(url,{quiet:i<4}))return;if(i<4){pill("Retrying…");await new Promise(w=>setTimeout(w,5000))}}}
+function srv(){let u="";try{u=localStorage.getItem("ollama_url")||""}catch(e){}$("sh").innerHTML=`<div class="sheet"><div><h2>Colab AI server <button class="ghost" style="float:right" onclick="$('sh').innerHTML=''">✕</button></h2><p class="muted">Run the Colab notebook, then scan its QR code (it opens this app with the server link) or paste the tunnel URL here. A new URL is created every Colab session.</p>
+ <label>Tunnel URL</label><input id="url" value="${esc(u)}" placeholder="https://….trycloudflare.com"><label style="margin-top:10px">Model</label><input id="mdl" value="${esc(AI.settings.chatModel)}" onchange="AI.settings.chatModel=this.value;try{localStorage.setItem('ai_model',this.value)}catch(e){}">
+ <label style="margin-top:10px;text-transform:none"><input type="checkbox" style="width:auto" ${S.think?"checked":""} onchange="S.think=this.checked;save()"> 🧠 Think (slower, better answers)</label><p><button class="btn" onclick="connectTo($('url').value).then(ok=>ok&&toast('AI online ✓'))">Connect</button></p><p class="muted">Status: ${AI.on?"online. The assistant, Help bot and “Ask AI” now use it.":"offline. The app falls back to built-in rules."}</p></div></div>`}
+
+setTheme(S.theme);go("search");history.replaceState(null,"");
+const fromLink=new URLSearchParams(location.search).get("server");let lastURL="";try{lastURL=localStorage.getItem("ollama_url")||""}catch(e){}
+if(fromLink){history.replaceState(null,"",location.pathname);connectFromLink(fromLink)}else if(lastURL)connectTo(lastURL,{quiet:true});
+if("serviceWorker" in navigator&&window.isSecureContext&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
